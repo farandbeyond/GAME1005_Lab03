@@ -10,7 +10,8 @@ void S3D_DrawLineX(S3D_Renderer* renderer, int row, int x0, int x1, Color color)
 	bounds.max.x = x1;
 	bounds.min.y = row;
 	bounds.max.y = row;
-	assert(S3D_CheckScreenContainsRec(renderer, bounds));
+	//assert(S3D_CheckScreenContainsRec(renderer, bounds));
+	if (!S3D_CheckScreenContainsRec(renderer, bounds)) return;
 
 	// for x in x0 to x1:
 	//		set pixel at x, row
@@ -28,7 +29,8 @@ void S3D_DrawLineY(S3D_Renderer* renderer, int col, int y0, int y1, Color color)
 	bounds.max.y = y1;
 	bounds.min.x = col;
 	bounds.max.x = col;
-	assert(S3D_CheckScreenContainsRec(renderer, bounds));
+	//assert(S3D_CheckScreenContainsRec(renderer, bounds));
+	if (!S3D_CheckScreenContainsRec(renderer, bounds)) return;
 
 	// for y in y0 to y1:
 	//		set pixel at col, y

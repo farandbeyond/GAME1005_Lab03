@@ -195,7 +195,202 @@ public:
 		//	S3D_DrawTriangleWireframes(renderer, ndc0, ndc1, ndc2, RED);
 		//}
 		rotAngleDegrees++;
-		Matrix sphereMatrix = MatrixRotateXYZ({0.0f, 0.0f, DEG2RAD * rotAngleDegrees});
-		S3D_DrawMeshWireframes(renderer, sphere, sphereMatrix, RED);
+		//Matrix sphereMatrix = MatrixRotateXYZ({0.0f, 0.0f, DEG2RAD * rotAngleDegrees});
+		Matrix rotation = 
+			MatrixRotateY(30.0f * DEG2RAD * GetTime()) *
+			MatrixRotateX(10.0f * DEG2RAD * GetTime()) *
+			MatrixScale(0.5f, 0.5f, 0.5f);
+
+		S3D_DrawMeshWireframes(renderer, sphere, rotation, RED);
 	}
+};
+
+class Demo5 : public Demo {
+protected:
+	struct Planet {
+		float radius;
+		float rotationSpeed;
+		float orbitSpeed;
+		Vector3 startPosition;
+		Vector3 currentPosition;
+		Color color;
+	};
+	struct Moon {
+		float radius;
+		float rotationSpeed;
+		float orbitSpeed;
+		Vector3 startPosition;
+		int planetParentIndex;
+		Color color;
+	};
+	
+	Planet planets[9];
+	Moon moons[3];
+	S3D_Mesh sphere;
+
+	S3D_Camera camera;
+public:
+	void Load(S3D_Renderer* renderer) final {
+		
+		S3D_LoadMeshSphere(&sphere);
+		//proj = MatrixOrtho(-10.0, 10.0, -10.0, 10.0, -10.0, 10.0);
+		camera = S3D_Camera();
+		
+		S3D_CameraLookAt(&camera, { 75, 60, 45 }, Vector3Zeros, Vector3UnitY);
+		S3D_CameraPerspective(&camera, 90.0f, renderer->width / (float)renderer->height, 0.01f, 1000.0f);
+
+		Planet sun;
+		sun.radius = 5.0f;
+		sun.rotationSpeed = 1.0 / 48.0;
+		sun.orbitSpeed = 0;
+		sun.startPosition = Vector3(0, 0, 0);
+		sun.color = ORANGE;
+
+		Planet mercury;
+		mercury.radius = 0.5f;
+		mercury.rotationSpeed = 1.0 / 117.0;
+		mercury.orbitSpeed = 1.0f / 0.5f;
+		mercury.startPosition = Vector3(10, 0, 0);
+		mercury.color = RED;
+
+		Planet venus;
+		venus.radius = 1.0f;
+		venus.rotationSpeed = 1.0 / 486.0;
+		venus.orbitSpeed = 1.0f / 0.8f;
+		venus.startPosition = Vector3(20, 0, 0);
+		venus.color = YELLOW;
+
+		Planet earth;
+		earth.radius = 2.0f;
+		earth.rotationSpeed = 1.0 / 2.0;
+		earth.orbitSpeed = 1.0f;
+		earth.startPosition = Vector3(30, 0, 0);
+		earth.color = GREEN;
+
+		Planet mars;
+		mars.radius = 1.5f;
+		mars.rotationSpeed = 1.0 / 2.2;
+		mars.orbitSpeed = 1.0f / 2.0f;
+		mars.startPosition = Vector3(40, 0, 0);
+		mars.color = MAROON;
+
+		Planet jupiter;
+		jupiter.radius = 4.0f;
+		jupiter.rotationSpeed = 1.0 / 0.8;
+		jupiter.orbitSpeed = 1.0f / 11.0f;
+		jupiter.startPosition = Vector3(50, 0, 0);
+		jupiter.color = YELLOW;
+
+		Planet saturn;
+		saturn.radius = 3.0f;
+		saturn.rotationSpeed = 1.0;
+		saturn.orbitSpeed = 1.0f / 29.0f;
+		saturn.startPosition = Vector3(60, 0, 0);
+		saturn.color = ORANGE;
+
+		Planet uranus;
+		uranus.radius = 3.5f;
+		uranus.rotationSpeed = 1.0 / 1.6;
+		uranus.orbitSpeed = 1.0f / 84.0f;
+		uranus.startPosition = Vector3(70, 0, 0);
+		uranus.color = PURPLE;
+
+		Planet neptune;
+		neptune.radius = 5.0f;
+		neptune.rotationSpeed = 1.0 / 48.0;
+		neptune.orbitSpeed = 1.0f / 164.0f;
+		neptune.startPosition = Vector3(80, 0, 0);
+		neptune.color = BLUE;
+
+		planets[0] = sun;
+		planets[1] = mercury;
+		planets[2] = venus;
+		planets[3] = earth;
+		planets[4] = mars;
+		planets[5] = jupiter;
+		planets[6] = saturn;
+		planets[7] = uranus;
+		planets[8] = neptune;
+
+		Moon earthMoon;
+		earthMoon.radius = 0.5f;
+		earthMoon.rotationSpeed = 1.0;
+		earthMoon.orbitSpeed = 1.0f;
+		earthMoon.planetParentIndex = 3;
+		earthMoon.startPosition = planets[earthMoon.planetParentIndex].startPosition + Vector3(5.0, 0.0, 0.0);
+		earthMoon.color = WHITE;
+
+		Moon Io;
+		Io.radius = 0.75f;
+		Io.rotationSpeed = 0.1;
+		Io.orbitSpeed = 0.1f;
+		Io.planetParentIndex = 5;
+		Io.startPosition = planets[Io.planetParentIndex].startPosition + Vector3(6.0, 0.0, 0.0);
+		Io.color = GOLD;
+
+		Moon Ganymede;
+		Ganymede.radius = 1.25f;
+		Ganymede.rotationSpeed = 0.8;
+		Ganymede.orbitSpeed = 0.6f;
+		Ganymede.planetParentIndex = 5;
+		Ganymede.startPosition = planets[Ganymede.planetParentIndex].startPosition + Vector3(9.0, 0.0, 0.0);
+		Ganymede.color = SKYBLUE;
+
+		moons[0] = earthMoon;
+		moons[1] = Io;
+		moons[2] = Ganymede;
+	}
+	void Update(S3D_Renderer* renderer) final {
+		S3D_ClearColor(renderer, BLACK);
+
+		S3D_CameraUpdate(&camera, 50.0f, 50.0f);
+		Matrix view = S3D_CameraViewMatrix(camera);
+		Matrix proj = S3D_CameraProjMatrix(camera);
+		float time = GetTime();
+		
+		Vector3 sunPosition = planets[0].startPosition;
+
+		for (int planet = 0; planet < std::size(planets); planet++) {
+		//int planet = 0;
+			Vector3 planetPosition = planets[planet].startPosition;
+			Vector3 transPos = planetPosition - sunPosition;
+			Matrix world =
+				MatrixScale(planets[planet].radius, planets[planet].radius, planets[planet].radius) *
+				MatrixRotateZ(planets[planet].rotationSpeed * time) *
+				MatrixTranslate(transPos.x, transPos.y, transPos.z) *
+				MatrixRotateY(planets[planet].orbitSpeed * time);
+
+			Matrix mvp = world * view * proj;
+			S3D_DrawMeshWireframes(renderer, sphere, mvp, planets[planet].color);
+		}
+
+		for (int moon = 0; moon < std::size(moons); moon++) {
+			int parentPlanet = moons[moon].planetParentIndex;
+
+
+			Vector3 parentPosition = planets[parentPlanet].startPosition;
+			Vector3 parentTransPos = parentPosition - sunPosition;
+
+			Vector3 planetPosition = moons[moon].startPosition;
+			Vector3 orbitOrigin = planets[moons[moon].planetParentIndex].startPosition;
+			Vector3 transPos = planetPosition - orbitOrigin;
+			
+			Matrix world =
+				//moon matrix
+				MatrixScale(moons[moon].radius, moons[moon].radius, moons[moon].radius) *
+				MatrixRotateZ(moons[moon].rotationSpeed * time) *
+				MatrixTranslate(transPos.x, transPos.y, transPos.z) *
+				MatrixRotateY(moons[moon].orbitSpeed * time) *
+
+				//parent planet position matrix
+				MatrixTranslate(parentTransPos.x, parentTransPos.y, parentTransPos.z) *
+				MatrixRotateY(planets[parentPlanet].orbitSpeed * time);
+
+
+
+			Matrix mvp = world * view * proj;
+			S3D_DrawMeshWireframes(renderer, sphere, mvp, moons[moon].color);
+		}
+	}
+
 };

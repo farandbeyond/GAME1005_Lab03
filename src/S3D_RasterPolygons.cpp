@@ -32,8 +32,21 @@ void S3D_DrawMeshWireframes(S3D_Renderer* renderer, const S3D_Mesh& mesh, Matrix
 		Vector3 ndc1 = mesh.positions[index1];
 		Vector3 ndc2 = mesh.positions[index2];
 
+		
+		
+
+		//modify the vertex
+		//ndc0 *= mvp;
+		//ndc1 *= mvp;
+		//ndc2 *= mvp;
+
+		//I trust you smiley
+		ndc0 = MatrixPerspectiveDivide(ndc0, mvp);
+		ndc1 = MatrixPerspectiveDivide(ndc1, mvp);
+		ndc2 = MatrixPerspectiveDivide(ndc2, mvp);
+
 		//draw the triangle
-		S3D_DrawTriangleWireframes(renderer, ndc0, ndc1, ndc2, RED);
+		S3D_DrawTriangleWireframes(renderer, ndc0, ndc1, ndc2, color);
 	}
 }
 
